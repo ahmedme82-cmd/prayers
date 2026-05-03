@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="theme-color" content="#0D0D0D">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="صلوات">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>مختصر مفرجة الكروب</title>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:       #0D0D0D;
+    --surface:  #141414;
+    --border:   #1E1E1E;
+    --gold:     #C9A84C;
+    --gold-dim: #8A6E30;
+    --text:     #EDE9E0;
+    --muted:    #6B6560;
+    --faint:    #2A2A2A;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    height: 100%;
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Amiri', serif;
+    overscroll-behavior: none;
+  }
+
+  /* ── APP SHELL ── */
+  #app { display: flex; flex-direction: column; height: 100dvh; }
+
+  /* ── HEADER ── */
+  header {
+    padding: 18px 20px 14px;
+    border-bottom: 1px solid var(--border);
+    text-align: center;
+    flex-shrink: 0;
+  }
+  header h1 { font-size: 1.25rem; font-weight: 700; letter-spacing: 0.01em; }
+  header p  { font-size: 0.8rem; color: var(--muted); margin-top: 2px; }
+
+  /* ── LIST VIEW ── */
+  #list-view {
+    flex: 1;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .salah-item {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 20px;
+    border-bottom: 1px solid var(--border);
+    cursor: pointer;
+    transition: background 0.15s;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .salah-item:active { background: var(--surface); }
+
+  .badge {
+    flex-shrink: 0;
+    width: 42px; height: 42px;
+    border: 1px solid var(--faint);
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.3rem;
+    color: var(--gold);
+    background: var(--surface);
+  }
+  .badge.khatima { color: var(--gold); font-size: 1rem; }
+
+  .item-text { flex: 1; overflow: hidden; }
+  .item-title { font-size: 1rem; font-weight: 700; }
+  .item-preview {
+    font-size: 0.8rem;
+    color: var(--muted);
+    margin-top: 3px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .item-num {
+    flex-shrink: 0;
+    font-size: 0.7rem;
+    color: var(--faint);
+    width: 20px;
+    text-align: center;
+  }
+
+  /* khatima pinned footer */
+  .khatima-btn {
+    flex-shrink: 0;
+    border-top: 1px solid var(--border);
+    background: var(--surface);
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .khatima-btn .salah-item { border-bottom: none; }
+  .khatima-btn .item-title { color: var(--gold); }
+
+  /* ── DETAIL VIEW ── */
+  #detail-view {
+    display: none;
+    flex-direction: column;
+    height: 100dvh;
+  }
+  #detail-view.active { display: flex; }
+  #list-view.hidden   { display: none; }
+  header.hidden       { display: none; }
+
+  .detail-header {
+    display: flex;
+    align-items: center;
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--border);
+    gap: 12px;
+    flex-shrink: 0;
+  }
+  .back-btn {
+    width: 36px; height: 36px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: none;
+    color: var(--text);
+    font-size: 1.1rem;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    -webkit-tap-highlight-color: transparent;
+    flex-shrink: 0;
+  }
+  .detail-title {
+    flex: 1;
+    font-size: 1rem;
+    font-weight: 700;
+    text-align: center;
+  }
+  .copy-btn {
+    width: 36px; height: 36px;
+    border: 1px solid var(--gold-dim);
+    border-radius: 8px;
+    background: none;
+    color: var(--gold);
+    font-size: 0.85rem;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    -webkit-tap-highlight-color: transparent;
+    transition: background 0.15s;
+  }
+  .copy-btn:active { background: var(--faint); }
+
+  .detail-scroll {
+    flex: 1;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    padding: 32px 24px 60px;
+  }
+
+  .letter-hero {
+    text-align: center;
+    margin-bottom: 28px;
+  }
+  .letter-hero .big-badge {
+    width: 64px; height: 64px;
+    border: 1px solid var(--faint);
+    border-radius: 12px;
+    display: inline-flex; align-items: center; justify-content: center;
+    font-size: 2rem;
+    color: var(--gold);
+    background: var(--surface);
+    margin-bottom: 10px;
+  }
+  .letter-hero .letter-name {
+    font-size: 0.9rem;
+    color: var(--muted);
+  }
+
+  .gold-line {
+    width: 36px; height: 1px;
+    background: var(--gold);
+    opacity: 0.35;
+    margin: 0 auto 28px;
+  }
+
+  .arabic-text {
+    font-size: 1.25rem;
+    line-height: 2.1;
+    text-align: right;
+    color: var(--text);
+    white-space: pre-line;
+  }
+
+  .hadith-ref {
+    margin-top: 24px;
+    font-size: 0.8rem;
+    color: var(--muted);
+    text-align: right;
+    padding-top: 16px;
+    border-top: 1px solid var(--border);
+  }
+
+  .repeat-note {
+    margin-top: 20px;
+    text-align: center;
+    font-size: 0.85rem;
+    color: var(--gold-dim);
+  }
+
+  /* ── TOAST ── */
+  #toast {
+    position: fixed;
+    bottom: 24px; left: 50%; transform: translateX(-50%) translateY(20px);
+    background: var(--gold);
+    color: #0D0D0D;
+    font-family: 'Amiri', serif;
+    font-size: 0.9rem;
+    padding: 8px 20px;
+    border-radius: 20px;
+    opacity: 0;
+    transition: all 0.25s;
+    pointer-events: none;
+    white-space: nowrap;
+  }
+  #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  /* scrollbar */
+  ::-webkit-scrollbar { width: 3px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--faint); border-radius: 3px; }
+</style>
+</head>
+<body>
+
+<div id="app">
+
+  <!-- LIST VIEW -->
+  <header id="main-header">
+    <h1>مختصر مفرجة الكروب</h1>
+    <p>١٢٠ صلاة على النبي ﷺ</p>
+  </header>
+
+  <div id="list-view"></div>
+
+  <div class="khatima-btn" id="khatima-btn">
+    <div class="salah-item">
+      <div class="badge khatima">✦</div>
+      <div class="item-text">
+        <div class="item-title">الخاتمة</div>
+        <div class="item-preview">اللَّهُمَّ صَلِّ عَلَى سَيِّدِنَا مُحَمَّدٍ عَدَدَ مَا عِنْدَ الله…</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- DETAIL VIEW -->
+  <div id="detail-view">
+    <div class="detail-header">
+      <button class="back-btn" id="back-btn">←</button>
+      <div class="detail-title" id="detail-title"></div>
+      <button class="copy-btn" id="copy-btn" title="نسخ">⎘</button>
+    </div>
+    <div class="detail-scroll">
+      <div class="letter-hero">
+        <div class="big-badge" id="detail-badge"></div>
+        <div class="letter-name" id="detail-letter-name"></div>
+      </div>
+      <div class="gold-line"></div>
+      <div class="arabic-text" id="detail-text"></div>
+      <div class="hadith-ref" id="detail-hadith"></div>
+      <div class="repeat-note" id="detail-repeat"></div>
+    </div>
+  </div>
+
+</div>
+
+<div id="toast">تم النسخ ✓</div>
+
+<script>
+const salawat = [
+  { id:1,  short:'أ',   letter:'حرف الألف',    text:'اللَّهُمَّ صَلِّ وسَلِّمْ عَلَى سَيِّدِنَا مُحَمَّدٍ وَعَلَى آلِ سَيِّدِنَا مُحَمَّدٍ الْقَائِلِ: «خَيْرُ مَا قالَ أَنَا وَكَفَى آلُ سَيِّدِنَا مُحَمَّدٍ كَثُرَ»\nوَصَلِّ وسَلِّمْ عَلَى سَيِّدِنَا مُحَمَّدٍ وَعَلَى آلِ سَيِّدِنَا مُحَمَّدٍ سَامِ أَهْلِ الأَرْضِ وَالرِّضا\nوَصَلِّ وسَلِّمْ عَلَى سَيِّدِنَا مُحَمَّدٍ وَعَلَى آلِ سَيِّدِنَا مُحَمَّدٍ الشَّافِعِ الحَاسِبِ وَالجَزَاء', hadith:'رواه أحمد وابن أبي شيبة' },
+  { id:2,  short:'ب',   letter:'حرف الباء',    text:'اللَّهُمَّ صَلِّ وسَلِّمْ عَلَى سَيِّدِنَا مُحَمَّدٍ وَعَلَى آلِ سَيِّدِنَا مُحَمَّدٍ الْقَائِلِ: «حُبَّ مَنْ أحَبَّ المَرءُ»\nوَصَلِّ وسَلِّمْ عَلَى سَيِّدِنَا مُحَمَّدٍ وَعَلَى آلِ سَيِّدِنَا مُحَمَّدٍ التَّالِيَاتِ الجُبُلِّ وَالقُبُلَاتِ وَالرَّبِّ\nوَصَلِّ وسَلِّمْ عَلَى سَيِّدِنَا مُحَمَّدٍ وَعَلَى آلِ سَيِّدِنَا مُحَمَّدٍ صَابِنَ النَّاسِ وَعَافِيَامَانَ وَالصَّبِّ', hadith:'رواه البخاري ومسلم' },
+  { id:3,  short:'ت',   letter:'حرف التاء',    text:'اللَّهُمَّ صَلِّ وسَلِّمْ عَلَى سَيِّدِنَا مُحَمَّدٍ وَعَلَى آلِ سَيِّدِنَا مُحَمَّدٍ الْقَائِلِ: «إِنَّمَا الْأَعْمَالُ بِالنِّيَّاتِ»\nوَصَلِّ وسَلِّمْ عَلَى سَيِّدِنَا مُحَمَّدٍ وَعَلَى آلِ سَيِّدِنَا مُحَمَّدٍ فِي ذَاتِ الأَسْمَاءِ الصِّفَاتِ\nوَصَلِّ وسَلِّمْ عَلَى سَيِّدِنَا مُحَمَّدٍ وَعَلَى آلِ سَيِّدِنَا مُحَمَّدٍ الدَّاعِي إِلَى سَبِيلِ الآيَاتِ الْبَيِّنَاتِ', hadith:'رواه البخاري وأبو داود' },
+  { id:4,  short:'ث',   letter:'حرف الثاء',    text:'اللَّهُمَّ صَلِّ وسَلِّمْ عَلَى سَيِّدِنَا مُحَمَّدٍ وَعَلَى آلِ سَيِّدِنَا مُحَمَّدٍ الْقَائِلِ: «النَّهْيُ الثَّلَاثَ»\nوَصَلِّ وسَلِّمْ عَلَى سَيِّدِنَا مُحَمَّدٍ وَعَلَى آلِ سَيِّدِنَا مُحَمَّدٍ النَّاهِيَ عَنِ الْكَاتِ وَالانكاتِ وَالغَدْرِ\nوَصَلِّ وسَلِّمْ عَلَى سَيِّدِنَا مُحَمَّدٍ وَعَلَى آلِ سَيِّدِنَا مُحَمَّدٍ الطَّيِّبِ رَبِّ الآمِرِ وَالنَّاهِي عَنِ الْأَخْبَاثِ', hadith:'رواه مسلم وأحمد' },
+  { id:5,  short:'ج',   letter:'حرف الجيم',    text:'اللَّهُمَّ صَلِّ وسَلِّمْ عَلَى سَيِّدِنَا مُحَمَّدٍ وَعَلَى آلِ سَيِّدِنَا مُحَمَّدٍ الْقَائِلِ: «كَانَ الحَجَرُ الأَسْوَدُ كَأَنَّهُ أَبْيَضُ مِنَ الثَّلْجِ»\nوَصَلِّ وسَلِّمْ عَلَى سَيِّدِنَا مُحَمَّدٍ وَعَلَى آلِ سَيِّدِنَا مُحَمَّدٍ الدَّالِّ عَلَى أَحْسَنِ النَّهِ وَيُكْثِرُ ذِكْرَ رَبِّهِ اللَّه', hadith:'رواه الطبراني في المعجم الكبير' },
+  { id:6,  short:'ح',   letter:'حرف الحاء',    text:'اللَّهُمَّ صَلِّ وسَلِّمْ عَلَى سَيِّدِنَا مُحَمَّدٍ وَعَلَى آلِ سَيِّدِنَا مُحَمَّدٍ الَّذِي كَانَ إِذَا دَخَلَ الجَنَّةَ يَقُولُ: «يَا أَهْلَهَا السَّلَامُ عَلَيْكُمْ»\nوَصَلِّ وسَلِّمْ عَلَى سَيِّدِنَا مُحَمَّدٍ وَعَلَى آلِ سَيِّدِنَا مُحَمَّدٍ الخَاشِعِ فِي حَضْرَةِ الكَرِيمِ\nوَصَلِّ وسَلِّمْ عَلَى سَيِّدِنَا مُحَمَّدٍ وَعَلَى آلِ سَيِّدِنَا مُحَمَّدٍ الْمُرْسَلِ إِلَى الإِصْلَاحِ', hadith:'رواه ابن السني' },
+  { id:7,  short:'خ',   letter:'حرف الخاء',    text:'اللَّهُمَّ صَلِّ وسَلِّمْ عَلَى سَيِّدِنَا مُحَمَّدٍ وَعَلَى آلِ سَيِّدِنَا مُحَمَّدٍ الشَّامِلِ الرَّفِيعِ الْقَدْرِ\nوَصَلِّ وسَلِّمْ عَلَى سَيِّدِنَا مُحَمَّدٍ وَعَلَى آلِ سَيِّدِنَا مُحَمَّدٍ الَّذِي كَانَ فِي الطُّفُولَةِ وَالشُّيُوخَةِ وَالكُهُولَةِ\nوَصَلِّ وسَلِّمْ عَلَى سَيِّدِنَا مُحَمَّدٍ وَعَلَى آلِ سَيِّدِنَا مُحَمَّدٍ الشَّافِعِ لِمَنْ كَانَ مِنْ أُمَّتِهِ فِي الْعَذَابِ', hadith:'' },
+  { id:8,  short:'د',   letter:'حرف الدال',    text:'اللَّهُمَّ صَلِّ وسَلِّمْ عَلَى سَيِّدِنَا مُحَمَّدٍ وَعَلَى آلِ سَيِّدِنَا مُحَمَّدٍ الْقَائِلِ: «مَنْ قُتِلَ دُونَ مَالِهِ فَهُوَ شَهِيدٌ»\nوَصَلِّ وسَلِّمْ عَلَى سَيِّدِنَا مُحَمَّدٍ وَعَلَى آلِ سَيِّدِنَا مُحَمَّدٍ الرَّسُولِ المَوْلُودِ المَجِيدِ\nوَصَلِّ وسَلِّمْ عَلَى سَيِّدِنَا مُحَمَّدٍ وَعَلَى آلِ سَيِّدِنَا مُحَمَّدٍ الجَامِعِ التَّسْبِيحَاتِ وَالتَّحْمِيدِ', hadith:'رواه البخاري ومسلم' },
+  { id:9,  short:'ذ',   letter:'حرف الذال',    text:'اللَّهُمَّ صَلِّ وسَلِّمْ عَلَى سَيِّدِنَا مُحَمَّدٍ وَعَلَى آلِ سَيِّدِنَا مُحَمَّدٍ الْقَائِلِ: «أَفْضَلُ صَلَاةُ الجَامِعَةِ مِنْ صَلَاةِ الفَذِّ»\nوَصَلِّ وسَلِّمْ عَلَى سَيِّدِنَا مُحَمَّدٍ وَعَلَى آلِ سَيِّدِنَا مُحَمَّدٍ الَّذِي كَانَ إِنْ كَانَ عَطَاؤُهُ اللهِ وَالأَخْذِ\nوَصَلِّ وسَلِّمْ عَلَى سَيِّدِنَا مُحَمَّدٍ وَعَلَى آلِ سَيِّدِنَا مُحَمَّدٍ الَّذِي كَانَ يُقَابِلُ عَهْدَ المُخَالِفِ بِالنَّبَذِ', hadith:'رواه مالك والبخاري' },
+  { id:10, short:'ر',   letter:'حرف الراء',    text:'اللَّهُمَّ صَلِّ وسَلِّمْ عَلَى سَيِّدِنَا مُحَمَّدٍ وَعَلَى آلِ سَيِّدِنَا مُحَمَّدٍ وَأَعْطِنَا بِرَبِّهِ كَتْبَ الأَجْرِ وَالانتِصَارِ\nوَصَلِّ وسَلِّمْ عَلَى سَيِّدِنَا مُحَمَّدٍ وَعَلَى آلِ سَيِّدِنَا مُحَمَّدٍ وَعِزِّهِ بِالجَلَالِ عَلَى الأَعْدَاءِ وَالأَشْرَارِ\nوَصَلِّ وسَلِّمْ عَلَى سَيِّدِنَا مُحَمَّدٍ وَعَلَى آلِ سَيِّدِنَا مُحَمَّدٍ وَارْفَعْ عَنَّا بِفَضْلِهِ الأَوْزَارَ\nوَاجْعَلْنَا مِنَ الفَائِزِينَ فِي يَوْمِ النَّشْرِ وَالحَشْرِ', hadith:'' },
+  { id:11, short:'ز',   letter:'حرف الزاي',    text:'اللَّهُمَّ صَلِّ وسَلِّمْ عَلَى سَيِّدِنَا مُحَمَّدٍ وَعَلَى آلِ سَيِّدِنَا مُحَمَّدٍ الْقَائِلِ: «أَعْظَمُ مُصِيبَةً عِزَاءُ الجَنَائِزِ»\nوَصَلِّ وسَلِّمْ عَلَى سَيِّدِنَا مُحَمَّدٍ وَعَلَى آلِ سَيِّدِنَا مُحَمَّدٍ سَاقَرٌّ وَعَاجِزٌ وَرَقِيقٌ وَكَنْزٌ', hadith:'ذكره العجلوني في كشف الخفاء' },
+  { id:12, short:'س',   letter:'حرف السين',    text:'اللَّهُمَّ صَلِّ وسَلِّمْ عَلَى سَيِّدِنَا مُحَمَّدٍ وَعَلَى آلِ سَيِّدِنَا مُحَمَّدٍ الْقَائِلِ: «لَا يَشْكُرُ اللهَ مَنْ لَا يَشْكُرُ النَّاسَ»\nوَصَلِّ وسَلِّمْ عَلَى سَيِّدِنَا مُحَمَّدٍ وَعَلَى آلِ سَيِّدِنَا مُحَمَّدٍ رَافِعِ الأَلْبَاسِ وَاشِ الإِلْبَاسِ\nوَصَلِّ وسَلِّمْ عَلَى سَيِّدِنَا مُحَمَّدٍ وَعَلَى آلِ سَيِّدِنَا مُحَمَّدٍ أَسَاسِ كُلِّ أَسَاسٍ', hadith:'رواه أبو داود والترمذي' },
+  { id:13, short:'ش',   letter:'حرف الشين',    text:'اللَّهُمَّ صَلِّ وسَلِّمْ عَلَى سَيِّدِنَا مُحَمَّدٍ وَعَلَى آلِ سَيِّدِنَا مُحَمَّدٍ الْقَائِلِ: «الكَرِيمُ فِي الْقُلْبِ»\nوَصَلِّ وسَلِّمْ عَلَى سَيِّدِنَا مُحَمَّدٍ وَعَلَى آلِ سَيِّدِنَا مُحَمَّدٍ صَاحِبِ المِحْرَابِ\nوَصَلِّ وسَلِّمْ عَلَى سَيِّدِنَا مُحَمَّدٍ وَعَلَى آلِ سَيِّدِنَا مُحَمَّدٍ وَأَزِلْ بِهِ عَنَّا الطَّيَاتِ مِنْ الْقُلُوبِ', hadith:'رواه الطبراني في الأوسط' },
+  { id:14, short:'ص',   letter:'حرف الصاد',    text:'اللَّهُمَّ صَلِّ وسَلِّمْ عَلَى سَيِّدِنَا مُحَمَّدٍ وَعَلَى آلِ سَيِّدِنَا مُحَمَّدٍ الَّذِي أُسْرِيَ بِهِ مِنَ المَسْجِدِ الحَرَامِ إِلَى المَسْجِدِ الأَقْصَى\nوَصَلِّ وسَلِّمْ عَلَى سَيِّدِنَا مُحَمَّدٍ وَعَلَى آلِ سَيِّدِنَا مُحَمَّدٍ الَّذِي كَانَتْ لَا تُحْصَلُ فَضَائِلُهُ\nوَصَلِّ وسَلِّمْ عَلَى سَيِّدِنَا مُحَمَّدٍ وَعَلَى آلِ سَيِّدِنَا مُحَمَّدٍ مَنْ كَانَ مِنَ الجُيُوشِ بِالحِرَاصِ', hadith:'' },
+  { id:15, short:'ض',   letter:'حرف الضاد',    text:'اللَّهُمَّ صَلِّ وسَلِّمْ عَلَى سَيِّدِنَا مُحَمَّدٍ وَعَلَى آلِ سَيِّدِنَا مُحَمَّدٍ الْقَائِلِ: «طُوبَى لِمَنْ يُبْعَثُ يَوْمَ القِيَامَةِ وَالقُرْآنُ حَشَّهُ مَحْشُوًّا»\nوَصَلِّ وسَلِّمْ عَلَى سَيِّدِنَا مُحَمَّدٍ وَعَلَى آلِ سَيِّدِنَا مُحَمَّدٍ ضَدِّ فِي الكَشْفِ وَالعَوَافِي', hadith:'أورده المتقي الهندي في كنز العمال' },
+  { id:16, short:'ط',   letter:'حرف الطاء',    text:'اللَّهُمَّ صَلِّ وسَلِّمْ عَلَى سَيِّدِنَا مُحَمَّدٍ وَعَلَى آلِ سَيِّدِنَا مُحَمَّدٍ النَّاهِيَ عَنِ التَّفْرِيطِ وَالإِفْرَاطِ\nوَصَلِّ وسَلِّمْ عَلَى سَيِّدِنَا مُحَمَّدٍ وَعَلَى آلِ سَيِّدِنَا مُحَمَّدٍ صَلَاةً تُكَمِّلُ بِهَا نَصِيرَتِي بِالبُشُورَاتِ\nوَصَلِّ وسَلِّمْ عَلَى سَيِّدِنَا مُحَمَّدٍ وَعَلَى آلِ سَيِّدِنَا مُحَمَّدٍ الْمُتَوَجِّبِ بِتَاجِ الخِلَافَةِ', hadith:'' },
+  { id:17, short:'ظ',   letter:'حرف الظاء',    text:'اللَّهُمَّ صَلِّ وسَلِّمْ عَلَى سَيِّدِنَا مُحَمَّدٍ وَعَلَى آلِ سَيِّدِنَا مُحَمَّدٍ الْقَائِلِ: «أَفْضَلُ صِيَامٌ كَدَاوُدِ الْمُتَدِي»\nوَصَلِّ وسَلِّمْ عَلَى سَيِّدِنَا مُحَمَّدٍ وَعَلَى آلِ سَيِّدِنَا مُحَمَّدٍ بِعِنَايَةِ الحَافِلَةِ الْمَلِيحَةِ\nوَصَلِّ وسَلِّمْ عَلَى سَيِّدِنَا مُحَمَّدٍ وَعَلَى آلِ سَيِّدِنَا مُحَمَّدٍ لِلإِرْشَادِ', hadith:'رواه أحمد والبيهقي' },
+  { id:18, short:'ع',   letter:'حرف العين',    text:'اللَّهُمَّ صَلِّ وسَلِّمْ عَلَى سَيِّدِنَا مُحَمَّدٍ وَعَلَى آلِ سَيِّدِنَا مُحَمَّدٍ المُطَاعِ ذُوي الأَمْرِ المُسَامِي الرَّامِيَ\nوَصَلِّ وسَلِّمْ عَلَى سَيِّدِنَا مُحَمَّدٍ وَعَلَى آلِ سَيِّدِنَا مُحَمَّدٍ النَّاهِيَ عَنِ الاِبْتِدَاعِ وَالزُّورِ\nوَصَلِّ وسَلِّمْ عَلَى سَيِّدِنَا مُحَمَّدٍ وَعَلَى آلِ سَيِّدِنَا مُحَمَّدٍ صَاحِبِ الخُصُوصِيَّاتِ وَالاِرْتِفَاعِ', hadith:'' },
+  { id:19, short:'غ',   letter:'حرف الغين',    text:'اللَّهُمَّ صَلِّ وسَلِّمْ عَلَى سَيِّدِنَا مُحَمَّدٍ وَعَلَى آلِ سَيِّدِنَا مُحَمَّدٍ الَّذِي زَاغَ ذُلِّيَّ وَمَنْ طَغَى بِنُصْرِهِ\nوَصَلِّ وسَلِّمْ عَلَى سَيِّدِنَا مُحَمَّدٍ وَعَلَى آلِ سَيِّدِنَا مُحَمَّدٍ مِنْ بَلَغِ الإِبْلَاغِ غَايَةَ الإِبْلَاغِ\nوَصَلِّ وسَلِّمْ عَلَى سَيِّدِنَا مُحَمَّدٍ وَعَلَى آلِ سَيِّدِنَا مُحَمَّدٍ مَنْ أُغْفِرَ عَلَيْهِ الكَامِلَاتُ', hadith:'' },
+  { id:20, short:'ف',   letter:'حرف الفاء',    text:'اللَّهُمَّ صَلِّ وسَلِّمْ عَلَى سَيِّدِنَا مُحَمَّدٍ وَعَلَى آلِ سَيِّدِنَا مُحَمَّدٍ صَافِ الآمِرِ بِعَدْلِهِ وَالإِنْصَافِ\nوَصَلِّ وسَلِّمْ عَلَى سَيِّدِنَا مُحَمَّدٍ وَعَلَى آلِ سَيِّدِنَا مُحَمَّدٍ النَّاهِيَ عَنِ الشَّدِيدِ وَالاِعْتِسَافِ\nوَصَلِّ وسَلِّمْ عَلَى سَيِّدِنَا مُحَمَّدٍ وَعَلَى آلِ سَيِّدِنَا مُحَمَّدٍ الَّذِي كَانَ بِالكَعْبَةِ يُكْثِرُ الطَّوَافَ', hadith:'' },
+  { id:21, short:'ق',   letter:'حرف القاف',    text:'اللَّهُمَّ صَلِّ وسَلِّمْ عَلَى سَيِّدِنَا مُحَمَّدٍ وَعَلَى آلِ سَيِّدِنَا مُحَمَّدٍ الْقَائِلِ: «إِيَّاكُمْ وَكَثْرَةَ الحَلِفِ فِي الْبَيْعِ فَإِنَّهُ يُنَفِّقُ ثُمَّ يَمْحَقُ»\nوَصَلِّ وسَلِّمْ عَلَى سَيِّدِنَا مُحَمَّدٍ وَعَلَى آلِ سَيِّدِنَا مُحَمَّدٍ المُرْشِدِ المُحَقِّقِ الحَقِّ\nوَصَلِّ وسَلِّمْ عَلَى سَيِّدِنَا مُحَمَّدٍ وَعَلَى آلِ سَيِّدِنَا مُحَمَّدٍ صَاحِبِ الوَجْهِ المُنِيرِ المُشْرِقِ', hadith:'رواه مسلم والنسائي' },
+  { id:22, short:'ك',   letter:'حرف الكاف',    text:'اللَّهُمَّ صَلِّ وسَلِّمْ عَلَى سَيِّدِنَا مُحَمَّدٍ وَعَلَى آلِ سَيِّدِنَا مُحَمَّدٍ الَّذِي مَا رَآكَ فِي دَارِ الدُّنْيَا يُغَيِّرُهُ\nوَصَلِّ وسَلِّمْ عَلَى سَيِّدِنَا مُحَمَّدٍ وَعَلَى آلِ سَيِّدِنَا مُحَمَّدٍ وَالإِدْرَاكِ ذِي الفَصَاحَةِ وَالشَّجَاعَةِ', hadith:'رواه الطبراني في الأوسط' },
+  { id:23, short:'ل',   letter:'حرف اللام',    text:'اللَّهُمَّ صَلِّ وسَلِّمْ عَلَى سَيِّدِنَا مُحَمَّدٍ وَعَلَى آلِ سَيِّدِنَا مُحَمَّدٍ الْقَائِلِ: «إِنَّمَا النِّسَاءُ شَقَائِقُ الرِّجَالِ»\nوَصَلِّ وسَلِّمْ عَلَى سَيِّدِنَا مُحَمَّدٍ وَعَلَى آلِ سَيِّدِنَا مُحَمَّدٍ المَلِكِ المُتَعَالِي العَبْدِ\nوَصَلِّ وسَلِّمْ عَلَى سَيِّدِنَا مُحَمَّدٍ وَعَلَى آلِ سَيِّدِنَا مُحَمَّدٍ بِكَتْبِهِ رَبِّنَا مِنَ الفِتْنَةِ', hadith:'رواه أبو داود والترمذي' },
+  { id:24, short:'م',   letter:'حرف الميم',    text:'اللَّهُمَّ صَلِّ وسَلِّمْ عَلَى سَيِّدِنَا مُحَمَّدٍ وَعَلَى آلِ سَيِّدِنَا مُحَمَّدٍ الْقَائِلِ: «كَانَ أَوَّلُ مَنْ أَضَافَ ضَيْفَ إِبْرَاهِيمُ الإِيمَانُ»\nوَصَلِّ وسَلِّمْ عَلَى سَيِّدِنَا مُحَمَّدٍ وَعَلَى آلِ سَيِّدِنَا مُحَمَّدٍ صَاحِبِ الدِّينِ الْقَوِيِّ الْقَوِيمِ\nوَصَلِّ وسَلِّمْ عَلَى سَيِّدِنَا مُحَمَّدٍ وَعَلَى آلِ سَيِّدِنَا مُحَمَّدٍ الشَّفُوقِ ذِي الْقَلْبِ الرَّحِيمِ', hadith:'' },
+  { id:25, short:'ن',   letter:'حرف النون',    text:'اللَّهُمَّ صَلِّ وسَلِّمْ عَلَى سَيِّدِنَا مُحَمَّدٍ وَعَلَى آلِ سَيِّدِنَا مُحَمَّدٍ الْقَائِلِ: «أَوَّلُ مَا يُوضَعُ فِي الْمِيزَانِ الخُلُقُ الحَسَنُ»\nوَصَلِّ وسَلِّمْ عَلَى سَيِّدِنَا مُحَمَّدٍ وَعَلَى آلِ سَيِّدِنَا مُحَمَّدٍ بِعَدَدِ مَنْ لَمْ يُحْسِنْ وَمَنْ أَحْسَنَ\nوَصَلِّ وسَلِّمْ عَلَى سَيِّدِنَا مُحَمَّدٍ وَعَلَى آلِ سَيِّدِنَا مُحَمَّدٍ صَلَاةً تَصِلُ لَنَا بِهَا الأَمَانِيَّ', hadith:'رواه ابن أبي شيبة والطبراني' },
+  { id:26, short:'هـ',  letter:'حرف الهاء',    text:'اللَّهُمَّ صَلِّ وسَلِّمْ عَلَى سَيِّدِنَا مُحَمَّدٍ وَعَلَى آلِ سَيِّدِنَا مُحَمَّدٍ الْقَائِلِ: «كَفَى بِالمَرْءِ سَعَادَةً أَنْ يُوثَقَ بِهِ فِي أَمْرِ دِينِهِ وَدُنْيَاهُ»\nوَصَلِّ وسَلِّمْ عَلَى سَيِّدِنَا مُحَمَّدٍ وَعَلَى آلِ سَيِّدِنَا مُحَمَّدٍ مَنْ أَدْنَاهُ وَاتَّبَعَهُ\nوَاجْعَلْنَا مِنَ الَّذِينَ خَالَفُوا نَفْسَهُ وَهَوَاهُ', hadith:'رواه القضاعي' },
+  { id:27, short:'و',   letter:'حرف الواو',    text:'اللَّهُمَّ صَلِّ وسَلِّمْ عَلَى سَيِّدِنَا مُحَمَّدٍ وَعَلَى آلِ سَيِّدِنَا مُحَمَّدٍ الَّذِي أَعْلَمَكُمْ أَنْ تَتَمَنُّوا\nوَصَلِّ وسَلِّمْ عَلَى سَيِّدِنَا مُحَمَّدٍ وَعَلَى آلِ سَيِّدِنَا مُحَمَّدٍ الَّذِي نَهَاكُمْ عَنِ اللَّغْوِ فَلَا تَتَكَلَّمُوا\nفَصَلُّوا عَلَيْهِ وَسَلِّمُوا', hadith:'' },
+  { id:28, short:'لا',  letter:'حرف اللام ألف', text:'اللَّهُمَّ صَلِّ وسَلِّمْ عَلَى سَيِّدِنَا مُحَمَّدٍ وَعَلَى آلِ سَيِّدِنَا مُحَمَّدٍ الْقَائِلِ: «الإِسْلَامُ ذَلُولٌ لَا يَرْكَبُ إِلَّا الذُّلُّ»\nوَصَلِّ وسَلِّمْ عَلَى سَيِّدِنَا مُحَمَّدٍ وَعَلَى آلِ سَيِّدِنَا مُحَمَّدٍ الْمَبْعُوثِ إِلَى كَافَّةِ الخَلْقِ\nوَصَلِّ وسَلِّمْ عَلَى سَيِّدِنَا مُحَمَّدٍ وَعَلَى آلِ سَيِّدِنَا مُحَمَّدٍ مَنْ لَمْ يَزَلْ إِلَى حَضْرَةٍ مُرْشِدَاً وَوَلِيَّا', hadith:'رواه أحمد' },
+  { id:29, short:'ي',   letter:'حرف الياء',    text:'اللَّهُمَّ صَلِّ وسَلِّمْ عَلَى سَيِّدِنَا مُحَمَّدٍ وَعَلَى آلِ سَيِّدِنَا مُحَمَّدٍ الْقَائِلِ: «لَا يُؤْمِنَنَّ مُؤْمِنٌ إِلَّا تَقِيَّا صَاحِبَهُ»\nوَصَلِّ وسَلِّمْ عَلَى سَيِّدِنَا مُحَمَّدٍ وَعَلَى آلِ سَيِّدِنَا مُحَمَّدٍ الَّذِي يَفِيضُ الخَيْرُ فِي الظَّاهِرِ\nوَصَلِّ وسَلِّمْ عَلَى سَيِّدِنَا مُحَمَّدٍ وَعَلَى آلِ سَيِّدِنَا مُحَمَّدٍ وَاسِطَةً تَنَزُّلَ الفَتْحِ الجَلِيلِ', hadith:'رواه أبو داود والترمذي' },
+];
+
+const khatima = {
+  id: 0, short: '✦', letter: 'الخاتمة',
+  text: 'اللَّهُمَّ صَلِّ عَلَى سَيِّدِنَا مُحَمَّدٍ عَدَدَ مَا عِنْدَ الله مِنَ الْعَدَدِ بِكُلِّ لَمَحَةٍ مِنَ الْأَزَلِ إِلى الْأَبَد',
+  hadith: '', repeat: 'تُكَرَّر ثلاث مرات'
+};
+
+// Build list
+const listView   = document.getElementById('list-view');
+const detailView = document.getElementById('detail-view');
+const mainHeader = document.getElementById('main-header');
+
+salawat.forEach((s, i) => {
+  const el = document.createElement('div');
+  el.className = 'salah-item';
+  el.innerHTML = `
+    <div class="item-num">${s.id}</div>
+    <div class="badge">${s.short}</div>
+    <div class="item-text">
+      <div class="item-title">${s.letter}</div>
+      <div class="item-preview">${s.text.slice(0,55)}…</div>
+    </div>`;
+  el.addEventListener('click', () => openDetail(s));
+  listView.appendChild(el);
+});
+
+document.getElementById('khatima-btn').addEventListener('click', () => openDetail(khatima));
+
+// Detail view
+function openDetail(s) {
+  document.getElementById('detail-title').textContent    = s.letter;
+  document.getElementById('detail-badge').textContent    = s.short;
+  document.getElementById('detail-letter-name').textContent = s.letter;
+  document.getElementById('detail-text').textContent     = s.text;
+
+  const hadithEl = document.getElementById('detail-hadith');
+  hadithEl.textContent = s.hadith || '';
+  hadithEl.style.display = s.hadith ? 'block' : 'none';
+
+  const repeatEl = document.getElementById('detail-repeat');
+  repeatEl.textContent = s.repeat || '';
+  repeatEl.style.display = s.repeat ? 'block' : 'none';
+
+  mainHeader.classList.add('hidden');
+  listView.classList.add('hidden');
+  detailView.classList.add('active');
+  detailView.querySelector('.detail-scroll').scrollTop = 0;
+}
+
+document.getElementById('back-btn').addEventListener('click', () => {
+  detailView.classList.remove('active');
+  listView.classList.remove('hidden');
+  mainHeader.classList.remove('hidden');
+});
+
+// Copy
+document.getElementById('copy-btn').addEventListener('click', () => {
+  const text = document.getElementById('detail-text').textContent;
+  navigator.clipboard.writeText(text).then(() => showToast());
+});
+
+function showToast() {
+  const t = document.getElementById('toast');
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2000);
+}
+
+// PWA service worker
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('sw.js');
+}
+</script>
+</body>
+</html>
